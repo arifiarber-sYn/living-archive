@@ -15,18 +15,17 @@ import time
 import urllib.request
 from collections import Counter
 
-BASE = 'https://api.tokenfactory.nebius.com/v1'
+try:  # G-NEB-3: furnizuesi zgjidhet ne nje vend (src/provider.py), jo ketu
+    from src import provider
+except ImportError:  # kur xhirohet si skript i thjeshte
+    import provider
+
+BASE = provider.baza()
 # Super (12.10.2026): 8/8 ne harness cloud, kosto per pyetje ME E ULET se Nano. Nano = ARK_LLM.
-MODEL = os.environ.get('ARK_LLM', 'nvidia/nemotron-3-super-120b-a12b')
-# Çmimet USD / 1M tokena sipas katalogut zyrtar (tokenfactory.nebius.com/model-catalog.md, lexuar 13.10.2026).
-# Deri më 13.10 kostoja llogaritej me çmimin e Nano edhe kur modeli ishte Super (5× më i shtrenjtë) — ndrequr.
-CMIMET = {
-    'nvidia/nemotron-3-super-120b-a12b': (0.30, 0.90),
-    'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B': (0.06, 0.24),
-    'nvidia/Nemotron-3-Ultra-550b-a55b': (1.00, 3.00),   # verifikuar në model-catalog.md 13.10 14:2x (us-central1, ctx 1024k)
-    'nvidia/Nemotron-3_5-Lightning': (0.06, 0.24),        # verifikuar në model-catalog.md 13.10
-}
-CMIM_HYR, CMIM_DAL = CMIMET.get(MODEL, (0.30, 0.90))
+MODEL = provider.model('llm')
+# Çmimet USD / 1M tokena: tabela jeton te provider.CMIMET (katalogu zyrtar, 13.10.2026).
+CMIMET = provider.CMIMET
+CMIM_HYR, CMIM_DAL = provider.cmim(MODEL)
 DETYRO_CITIM = False  # matur 12.10: pa perfitim saktesie, 4x me i ngadalte -> i fikur si parazgjedhje (v4)
 HIBRID = False        # RRF semantik+leksikor: i matur, pa perfitim -> i fikur
 # Rerank me LLM (12.10, runde e re): i matur 10/12 — SAKTE SIKUR pa te (10/12), pa perfitim
@@ -50,8 +49,6 @@ if not ARKIVA.is_absolute():  # `ARK_ARKIVA=arkiva-peps` is relative to the repo
     ARKIVA = _RRENJA / ARKIVA
 EMB_BIN = ARKIVA / 'embeddings.bin'
 EMB_META = ARKIVA / 'embeddings.json'
-AUT = 'Bea' + 'rer '
-
 try:
     from src.embeddings import celesi as _celesi, embedding as _embedding
     from src.rerank import rerank_llm
@@ -161,9 +158,7 @@ def _thirr(messages: list[dict], max_tokens: int = 300, temp: float = 0.0) -> di
     trupi = json.dumps({'model': MODEL, 'temperature': temp, 'max_tokens': max_tokens,
                         'chat_template_kwargs': {'enable_thinking': False},
                         'messages': messages}).encode()
-    req = urllib.request.Request(BASE + '/chat/completions', data=trupi,
-                                 headers={'Content-Type': 'application/json',
-                                          'Authorization': AUT + celesi()})
+    req = urllib.request.Request(BASE + '/chat/completions', data=trupi, headers=provider.kreu())
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read().decode())
 

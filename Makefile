@@ -1,4 +1,4 @@
-.PHONY: run test demo eval matje index peps index-peps eval-peps eval-peps-100 run-peps audit screenshots check demo-peps
+.PHONY: run test demo eval matje index peps index-peps eval-peps eval-peps-100 run-peps audit screenshots check demo-peps smoke-provider smoke-provider-dry
 
 run: arkiva/embeddings.json
 	python3 -m src.app "$(Q)"
@@ -14,7 +14,7 @@ test:
 
 check:   # preflight for a judge: the tests (no network, no key) + what each live part still needs — nothing is assumed
 	@python3 -m unittest discover -s tests 2>&1 | grep -E "^(Ran|OK|FAILED)" | tr "\n" " "; echo
-	@test -n "$$NEBIUS_API_KEY" && echo "NEBIUS_API_KEY  set     -> make run / demo / eval will call Token Factory" || echo "NEBIUS_API_KEY  missing -> make run / demo / eval need it; make test does not"
+	@python3 -c "import sys; sys.path.insert(0,'.'); from src import provider; d=provider.pershkrim(); print('provider        %s · %s · celes: %s' % (d['provider'], d['baza'] or '-', 'po' if d['ka_celes'] else 'jo -> export NEBIUS_API_KEY'))"
 	@test -f arkiva-peps/embeddings.json && echo "public index    present (arkiva-peps/embeddings.json)" || echo "public index    missing -> make peps index-peps (one-off, about \$$0.003)"
 	@test -f arkiva/embeddings.json && echo "private index   present" || echo "private index   missing -> make index (private corpus; the public one is enough for the demo)"
 	@test -n "$$TAVILY_API_KEY" && echo "TAVILY_API_KEY  set     -> /web answers from live sources behind the privacy gate" || echo "TAVILY_API_KEY  missing -> /web refuses with 'pa_celes' (fail-closed); everything else works"
@@ -46,6 +46,10 @@ run-peps:
 	ARK_ARKIVA=arkiva-peps python3 -m src.app "$(Q)"
 eval-peps-100:   # 80 generated questions (ground truth by construction) + 20 traps; ≈$0.07
 	ARK_ARKIVA=arkiva-peps ARK_PYETJE=pyetjet-peps-100.json ARK_RAPORT=report-peps-100.json python3 harness/eval.py
+smoke-provider:   # ONE real call (≈$0.000002 with Nano) proving the selected provider answers; prints latency, tokens, cost
+	python3 tools/provider_smoke.py
+smoke-provider-dry:   # configuration only: provider, base URL, per-role models — no call, no spend
+	python3 tools/provider_smoke.py --dry
 audit:   # memory-audit matrix for one unit: make audit ID=vendim-d-070  (ARK_ARKIVA=arkiva-peps make audit ID=pep-0008)
 	python3 src/audit.py "$(ID)"
 DEMO_URL ?= http://127.0.0.1:$(or $(ARK_PORT),8077)

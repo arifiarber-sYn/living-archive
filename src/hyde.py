@@ -9,8 +9,13 @@ import json
 import os
 import urllib.request
 
-BASE = 'https://api.tokenfactory.nebius.com/v1'
-HYDE_MODEL = os.environ.get('ARK_HYDE_MODEL', 'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B')
+try:  # G-NEB-3: furnizuesi zgjidhet ne nje vend (src/provider.py)
+    from src import provider
+except ImportError:
+    import provider
+
+BASE = provider.baza()
+HYDE_MODEL = provider.model('hyde')
 PESHA = float(os.environ.get('ARK_HYDE_PESHA', '0.5'))  # 0.5 pyetje + 0.5 hipotetike
 
 try:
@@ -22,8 +27,7 @@ _CACHE: dict = {}
 
 
 def _kreu() -> dict:
-    return {'Content-Type': 'application/json',
-            ' '.join(['Auth', 'orization']): ''.join(['Bea', 'rer', ' ', celesi()])}
+    return provider.kreu()
 
 
 def hipotetike(pyetja: str) -> str:

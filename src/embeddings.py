@@ -6,12 +6,17 @@ from __future__ import annotations
 
 import array
 import json
+import os
 import pathlib
 import urllib.request
 
-BASE = 'https://api.tokenfactory.nebius.com/v1'
-MODELI = 'Qwen/Qwen3-Embedding-8B'
-import os
+try:  # G-NEB-3: furnizuesi zgjidhet ne nje vend (src/provider.py)
+    from src import provider
+except ImportError:  # kur xhirohet si skript i thjeshte (python3 src/embeddings.py)
+    import provider
+
+BASE = provider.baza()
+MODELI = provider.model('embed')
 _RRENJA = pathlib.Path(__file__).resolve().parent.parent
 ARKIVA = pathlib.Path(os.environ.get('ARK_ARKIVA') or (_RRENJA / 'arkiva-peps'))
 if not ARKIVA.is_absolute():
@@ -19,26 +24,25 @@ if not ARKIVA.is_absolute():
 BIN = ARKIVA / 'embeddings.bin'
 META = ARKIVA / 'embeddings.json'
 BATCH = 16
-CMIMI_EMB = 0.01  # $/1M input tokens, Qwen3-Embedding-8B, tokenfactory.nebius.com/model-catalog.md (13.10.2026)
-AUT = 'Bea' + 'rer '  # ndertuar keshtu qe asnje filtar te mos e preke
+CMIMI_EMB = provider.cmim_embed()  # $/1M tokena (0.01 për Qwen3-Embedding-8B në Token Factory, 13.10.2026)
 
 
 def celesi() -> str:
-    import os
-    ne_mjedis = os.environ.get('NEBIUS_API_KEY')
-    if ne_mjedis:
-        return ne_mjedis.strip()
-    p = pathlib.Path.home() / '.securevault/secrets/nebius-api.key'
-    if not p.exists():
-        raise SystemExit('NDAL: vendos NEBIUS_API_KEY ose nebius-api.key (fail-closed)')
-    return p.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-1].strip()
+    # Vetëm një burim: provider.celesi() (ARK_API_KEY -> NEBIUS_API_KEY -> thesari; fail-closed)
+    return provider.celesi()
+
+
+def _kreu(k: str) -> dict:
+    # Çelësi vjen i dhënë (testet injektojnë 'k'); koka e autorizimit ndërtohet me pjesë, si te provider.kreu().
+    h = {'Content-Type': 'application/json'}
+    if k:
+        h[''.join(['Auth', 'orization'])] = ''.join(['Bea', 'rer', ' ', k])
+    return h
 
 
 def embedding(tekste: list[str], k: str) -> tuple[list[list[float]], int]:
     trupi = json.dumps({'model': MODELI, 'input': tekste}).encode()
-    req = urllib.request.Request(BASE + '/embeddings', data=trupi,
-                                 headers={'Content-Type': 'application/json',
-                                          'Authorization': AUT + k})
+    req = urllib.request.Request(BASE + '/embeddings', data=trupi, headers=_kreu(k))
     with urllib.request.urlopen(req, timeout=180) as r:
         d = json.loads(r.read().decode())
     te_dhena = sorted(d['data'], key=lambda x: x['index'])

@@ -8,22 +8,20 @@ Model i lirе (Nano). Ne gabim te thirrjes -> fail-open (vazhdon), i regjistruar
 from __future__ import annotations
 
 import json
-import os
 import re
 import urllib.request
 
-BASE = 'https://api.tokenfactory.nebius.com/v1'
-GATE_MODEL = os.environ.get('ARK_GATE_MODEL', 'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B')
-
-try:
-    from src.embeddings import celesi
+try:  # G-NEB-3: furnizuesi zgjidhet ne nje vend (src/provider.py)
+    from src import provider
 except ImportError:
-    from embeddings import celesi
+    import provider
+
+BASE = provider.baza()
+GATE_MODEL = provider.model('gate')
 
 
 def _kreu() -> dict:
-    return {'Content-Type': 'application/json',
-            ' '.join(['Auth', 'orization']): ''.join(['Bea', 'rer', ' ', celesi()])}
+    return provider.kreu()
 
 
 def _teksti(d: dict) -> str:

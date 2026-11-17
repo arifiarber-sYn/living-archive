@@ -11,25 +11,25 @@ import statistics
 import time
 import urllib.request
 
-BASE = 'https://api.tokenfactory.nebius.com/v1'
-MODEL = 'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B'
-# çmimet per 1M token (USD) — Token Factory, NVIDIA Nemotron Nano; perditeso nese ndryshon
-CMIM_HYR = 0.06
-CMIM_DAL = 0.24
+try:  # G-NEB-3: furnizuesi zgjidhet ne nje vend (src/provider.py)
+    from src import provider
+except ImportError:
+    import provider
+
+BASE = provider.baza()
+MODEL = provider.model('matje')
+# çmimet per 1M token (USD) — nga provider.CMIMET, sipas modelit qe thirret
+CMIM_HYR, CMIM_DAL = provider.cmim(MODEL)
 
 
 def celesi() -> str:
-    p = pathlib.Path.home() / '.securevault/secrets/nebius-api.key'
-    if not p.exists():
-        raise SystemExit('NDAL: mungon nebius-api.key (fail-closed)')
-    return p.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-1].strip()
+    return provider.celesi()
 
 
 def nje_thirrje(k: str, pyetja: str, max_tokens: int = 120) -> dict:
     trupi = json.dumps({'model': MODEL, 'messages': [{'role': 'user', 'content': pyetja}],
                         'temperature': 0.0, 'max_tokens': max_tokens}).encode()
-    req = urllib.request.Request(BASE + '/chat/completions', data=trupi,
-                                 headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + k})
+    req = urllib.request.Request(BASE + '/chat/completions', data=trupi, headers=provider.kreu())
     t0 = time.perf_counter()
     with urllib.request.urlopen(req, timeout=120) as r:
         d = json.loads(r.read().decode())

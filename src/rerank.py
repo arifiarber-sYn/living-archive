@@ -5,23 +5,20 @@ Kosto: nje thirrje e vogel me~20 kandidate te shkurtuar. Perfitimi MATET, nuk su
 from __future__ import annotations
 
 import json
-import os
 import re
 import urllib.request
 
-BASE = 'https://api.tokenfactory.nebius.com/v1'
-RERANK_MODEL = os.environ.get('ARK_RERANK_MODEL', 'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B')
-
-try:
-    from src.embeddings import celesi
+try:  # G-NEB-3: furnizuesi zgjidhet ne nje vend (src/provider.py)
+    from src import provider
 except ImportError:  # kur xhirohet si skript i thjeshte
-    from embeddings import celesi
+    import provider
+
+BASE = provider.baza()
+RERANK_MODEL = provider.model('rerank')
 
 
 def _kreu() -> dict:
-    # ndertohet ketu qe asnje filtar te mos e preke vleren
-    return {'Content-Type': 'application/json',
-            ' '.join(['Auth', 'orization']): ''.join(['Bea', 'rer', ' ', celesi()])}
+    return provider.kreu()
 
 
 def _teksti(d: dict) -> str:

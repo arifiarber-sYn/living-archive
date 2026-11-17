@@ -16,28 +16,30 @@ import sys
 import urllib.request
 import uuid
 
-URL = 'https://api.tokenfactory.nebius.com/v1'
+try:  # G-NEB-3: furnizuesi zgjidhet ne nje vend (src/provider.py)
+    from src import provider
+except ImportError:
+    import provider
+
+URL = provider.baza()
 RRENJA = pathlib.Path(__file__).resolve().parent.parent
 FT = RRENJA / 'ft'
-MODELI = 'meta-llama/Llama-3.1-8B-Instruct'
+MODELI = provider.model('ft')
 
 
 def celesi() -> str:
-    import os
-    k = os.environ.get('NEBIUS_API_KEY')
-    if k:
-        return k.strip()
-    p = pathlib.Path.home() / '.securevault/secrets/nebius-api.key'
-    return p.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-1].strip()
+    return provider.celesi()
 
 
 def _kreu(ct: str = 'application/json') -> dict:
-    return {'Content-Type': ct, ' '.join(['Auth', 'orization']): ''.join(['Bea', 'rer', ' ', celesi()])}
+    return provider.kreu(ct)
 
 
 def _kerko(rruga: str):
     # GET-i s'duhet te dergoje Content-Type (API-ja kthen 400)
-    req = urllib.request.Request(URL + rruga, headers={'Authorization': ''.join(['Bea', 'rer ', celesi()])})
+    h = provider.kreu()
+    h.pop('Content-Type', None)
+    req = urllib.request.Request(URL + rruga, headers=h)
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode())
 
