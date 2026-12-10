@@ -30,11 +30,14 @@ PRESETET: dict[str, dict] = {
         'kredenciale': 'nebius-api.key',
         'kerkon_celes': True,
         'modelet': {
-            'llm': 'nvidia/nemotron-3-super-120b-a12b',
-            'gate': 'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B',
-            'hyde': 'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B',
-            'rerank': 'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B',
-            'matje': 'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B',
+            # 10.12.2026: Token Factory heq 7 modele serverless më 21.12.2026 (Super-120B, Nano-30B, Ultra-550b,
+            # MiniMax-M3, Hermes-4-405B, GLM-5.2, gemma-3-27b). llm -> Super-VL: 13/13 mbi arkiva-peps,
+            # $0.00068/pyetje, p90 6.40 s (baza 7.42 s). Ndihmësit kalojnë te Lightning (i lirë, i mbështetur).
+            'llm': 'nvidia/Nemotron-3.5-Super-VL',
+            'gate': 'nvidia/Nemotron-3_5-Lightning',
+            'hyde': 'nvidia/Nemotron-3_5-Lightning',
+            'rerank': 'nvidia/Nemotron-3_5-Lightning',
+            'matje': 'nvidia/Nemotron-3_5-Lightning',
             'embed': 'Qwen/Qwen3-Embedding-8B',
             'ft': 'meta-llama/Llama-3.1-8B-Instruct',
         },
@@ -80,10 +83,13 @@ PARAZGJEDHUR = 'nebius'
 
 # Çmimet USD / 1M tokena (hyrje, dalje) — katalogu zyrtar Token Factory, lexuar 13.10.2026.
 CMIMET = {
+    # DEL 21.12.2026 — mbahen për krahasim; default-i i ri është Nemotron-3.5-Super-VL.
     'nvidia/nemotron-3-super-120b-a12b': (0.30, 0.90),
     'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B': (0.06, 0.24),
     'nvidia/Nemotron-3-Ultra-550b-a55b': (1.00, 3.00),
     'nvidia/Nemotron-3_5-Lightning': (0.06, 0.24),
+    'nvidia/Nemotron-3.5-Super-VL': (0.30, 0.90),
+    'deepseek-ai/DeepSeek-V4.1-Flash-1017': (0.20, 0.60),
 }
 CMIM_I_PARAZGJEDHUR = (0.30, 0.90)
 

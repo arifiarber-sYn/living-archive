@@ -208,7 +208,7 @@ class TestServer(unittest.TestCase):
         st, b = self._get('/')
         self.assertEqual(st, 200)
         self.assertIn('lang=en', b)
-        self.assertIn('nvidia/nemotron', b)
+        self.assertIn('nvidia/nemotron', b.lower())  # 10.12.2026: emri i modelit tani Nemotron-3.5-Super-VL (kapital N)
         self.assertIn('Memory history', b)
         for pjesa in ('Nebius Token Factory', 'Tavily', 'OpenClaw', 'allow this query to leave this machine'):
             self.assertIn(pjesa, b, 'the UI must show the stack and the privacy gate: ' + pjesa)

@@ -99,7 +99,7 @@ class TestKosto(unittest.TestCase):
                          'cost must be priced with the price of the model actually called')
 
     def test_cmimi_super_sipas_katalogut(self):
-        self.assertEqual(know.CMIMET['nvidia/nemotron-3-super-120b-a12b'], (0.30, 0.90))
+        self.assertEqual(know.CMIMET['nvidia/Nemotron-3.5-Super-VL'], (0.30, 0.90))
 
     def test_modeli_default_eshte_nemotron_ne_token_factory(self):
         self.assertTrue(know.MODEL.startswith('nvidia/'), know.MODEL)
